@@ -21,13 +21,14 @@ if nargin < 2 || isempty(workDir)
 end
 addpath(repoRoot, here);
 
-subjects = 1:20;                       % S001 to S020, fixed in PLAN.md
+subjects = 1:20;                       % S001 to S020
 
 cfg = config_eegmmidb(workDir);
-setup(cfg);
-if exist('pop_biosig', 'file') ~= 2
+
+% pop_biosig ships with EEGLAB; the EDF reader it calls (sopen) is the Biosig plugin
+if exist('sopen', 'file') ~= 2
     error('run_eegmmidb_study:noBiosig', ...
-          'Install the EEGLAB Biosig plugin to read the EDF+ files.');
+          'Install the Biosig extension (File > Manage EEGLAB extensions) to read EDF+.');
 end
 
 % ---- convert ------------------------------------------------------------
