@@ -1,20 +1,20 @@
 # Methods and limitations
 
-What the code implements, and what each step can and cannot support. The defaults in `config_example.m` describe the synthetic example. The public EEGMMIDB evaluation has its own configuration.
+The pipeline estimates within-recording differences in EEG connectivity and summarizes their network structure. The defaults in `config_example.m` describe the synthetic example. The EEGMMIDB analysis has a separate configuration for the two resting conditions.
 
-## Claim-to-evidence map
+## Evidence from simulations and resting EEG
 
-Implemented means the code exists. Executed means it has been run on the stated data. Demonstrated means the results address the specific interpretation. Figures and numbers are in the [synthetic validation](validation.md) and [EEGMMIDB evaluation](eegmmidb.md).
+The synthetic experiments isolate changes in phase consistency, signal-to-noise ratio (SNR), shared input, and trial count. In EEGMMIDB, the spectral and connectivity estimates come from the same two resting runs. The table summarizes what each analysis contributes to the interpretation of a paired difference. [Synthetic validation](validation.md) · [EEGMMIDB evaluation](eegmmidb.md)
 
-| Intended claim | Current support | Limits and scope |
+| Analysis | Observation | Interpretation |
 |---|---|---|
-| Synthetic event reconstruction and condition assignment preserve the configured comparisons in the tested cases | Passing block/predecessor and time-locking regression fixtures | No claim of reproducing the historical study design |
-| Exclusions follow explicit criteria and remain inspectable | Synthetic channel and trial-count exclusions. Three EEGMMIDB exclusions under the same QC limits, with a reason for each | Exclusions do not establish unbiased selection |
-| A stronger shared lagged signal can produce higher estimated connectivity | Passing integration check; mean alpha dWPLI 0.191 to 0.574 in three retained recordings | Descriptive amplitude-recovery result; does not isolate phase dependence from SNR or establish significance |
-| Interpretation accounts for alternative explanations and sampling | Executed 200-realization controls: phase and SNR sensitivity, separation from instantaneous shared input, and 20/40/80-trial sensitivity with matched-count comparison | Evidence is restricted to these models/settings; no equivalence claim, general robustness guarantee or inferential error-rate estimate |
-| The pipeline recovers an expected resting-state spectral difference on public EEG | Posterior relative alpha increased in all 17 EEGMMIDB pairs. Mean alpha dWPLI was higher with eyes closed, including after post hoc epoch-count matching | Fixed run order. Relative alpha does not measure SNR directly. The observed state difference provides no ground truth for coupling |
-| Paired inference uses the declared units and multiplicity family | Passing fixtures, including seven reference-implementation NBS checks; fixed null diagnostic 5/200 rejections, Wilson 95% interval 1.07–5.72% | Restricted to the stated fixtures/model; no general calibration certification or full-pipeline error-rate claim |
-| Extensions have evidence proportionate to their claims | Passing suites. No-change graphs show a clustering sign reversal and missing alpha path-length AUCs. EEGMMIDB yielded three corrected NBS components and no testable path-length AUC contrast | Component-level NBS inference and density-dependent graph results. Source localization accuracy and removal of vigilance confounding remain untested |
+| Event reconstruction | Synthetic recordings with known event sequences recover the configured block, predecessor, and time-locking labels. | These tests cover the synthetic designs. The historical study design is outside their scope. |
+| Quality control | Channel and trial-count criteria exclude synthetic recordings. The same QC thresholds exclude three EEGMMIDB participants, with a reason recorded for each. | The exclusions document attrition, which may still affect the group contrast. |
+| Shared lagged signal | Increasing the amplitude of a shared lagged signal raised mean alpha dWPLI from 0.191 to 0.574 in three retained synthetic recordings. | This descriptive comparison has no significance test and cannot separate phase dependence from SNR. |
+| Estimator controls | Simulations with 200 realizations per scenario varied phase consistency, SNR, instantaneous shared input, and trial count (20, 40, or 80), including matched-count comparisons. | The effects characterize the simulated conditions. A near-zero mean difference does not establish equivalence, general robustness, or an inferential error rate. |
+| Resting EEG | Posterior relative alpha increased in all 17 participants. Mean alpha dWPLI was higher with eyes closed, including after post hoc epoch matching. | Eye condition and run order coincide. Relative alpha does not measure SNR directly, and the state difference supplies no ground truth for coupling. |
+| Paired inference | Tests cover the recording-level contrasts and multiplicity corrections, including seven comparisons with a reference NBS implementation. NBS rejected 5 of 200 datasets under a symmetric null (Wilson 95% interval 1.07–5.72%). | This interval describes rejection under the simulated null. The error rate of the full pipeline remains unknown. |
+| Network and graph analyses | In the no-change simulation, the clustering difference reversed sign across densities and alpha path-length AUCs were missing. EEGMMIDB yielded three corrected NBS components and no testable path-length AUC contrast. | NBS inference applies to whole components. Graph metrics depend on density and connectedness. Source localization accuracy and removal of vigilance confounding remain untested. |
 
 ## Events, preprocessing, and QC
 
@@ -26,11 +26,11 @@ EEGLAB handles import, resampling, high-pass/optional low-pass and line-notch fi
 
 Cleaning removes components, interpolates channels, applies average reference, epochs, and rejects amplitude/joint-probability/kurtosis outliers. Optional baseline subtraction uses `cfg.epoch.baselineSec` in seconds, converted to milliseconds at the EEGLAB call; the default is disabled (`[]`). Subject QC uses bad-channel fraction, component rejection fraction, epoch retention, and trial counts for the requested paired contrast. Retention is final epochs / candidate epochs; candidate epochs / valid trial events is reported separately as availability. Gates run only when their required metric exists.
 
-*Limits.* Automated channel/component/epoch gates do not replace review of new data. Short windows limit frequency resolution. Connectivity depends on trial counts, which are reported but not equalized.
+*Limits.* Automated channel/component/epoch gates do not replace review of new data. Short windows limit frequency resolution. The primary analysis reports the retained trial counts in each condition. Unequal counts can affect the estimates.
 
 ## Sensor connectivity
 
-For eligible conditions, FieldTrip selects epochs/window, computes `mtmfft` Fourier spectra with a Hanning taper and retained trials, then estimates connectivity per frequency bin. The implementation averages real-valued estimates within configured bands, symmetrizes, and zeros the diagonal. Source connectivity and PowerCorr/MI use the same `cfg.connectivity` bands, minimum epoch count and analysis window (`windowSec`, 0–1 s after onset by default); source also uses the same measures. Both see the whole epoch where it helps: the LCMV filter is fitted on it, and PowerCorr/MI filter it before cutting to the window, so pre-onset samples act as filter padding rather than entering the estimate. Vigilance markers use the whole epoch because they describe a state, not an event-related response.
+For eligible conditions, FieldTrip selects epochs/window, computes `mtmfft` Fourier spectra with a Hanning taper and retained trials, then estimates connectivity per frequency bin. The implementation averages real-valued estimates within configured bands, symmetrizes, and zeros the diagonal. Source connectivity and PowerCorr/MI use the same `cfg.connectivity` bands, minimum epoch count and analysis window (`windowSec`, 0–1 s after onset by default); source also uses the same measures. The LCMV filter is fitted on whole epochs. PowerCorr/MI also filters whole epochs, using pre-onset samples as padding before selecting the analysis window. Vigilance markers summarize spectral power over the whole epoch.
 
 | Role | Output | FieldTrip method |
 |---|---|---|
@@ -38,7 +38,7 @@ For eligible conditions, FieldTrip selects epochs/window, computes `mtmfft` Four
 | Complementary | PLV (`plv`) | `plv` |
 | Complementary | Coherence (`coh`) | `coh` |
 
-FieldTrip's `wpli_debiased` estimates squared wPLI. The repository retains that numerical scale without taking a square root; finite-sample estimates can be negative. dWPLI suppresses zero-lag contributions; PLV and coherence retain them. Suppression can also omit genuine zero-lag dependence, so this distinction does not establish general superiority of one measure.
+FieldTrip's `wpli_debiased` estimates squared wPLI. All results retain this scale, on which finite-sample estimates can be negative. PLV and coherence retain zero-lag contributions. dWPLI suppresses them, including contributions from genuine zero-lag dependence.
 
 *Limits.* Electrode networks are not anatomical parcel networks. Volume conduction, common reference, evoked activity, interpolation, and preprocessing can all affect connectivity. dWPLI reduces sensitivity to zero-lag mixing but does not remove every confound, and none of the three measures diagnoses volume conduction or establishes an anatomical connection.
 
@@ -54,7 +54,7 @@ Negative debiased dWPLI estimates are truncated to zero under the example graph 
 
 Configured zero-sum linear contrasts form within-recording scores. Two-sided sign-flip tests report the t statistic, effect summaries, and paired Cohen's dz. For scalar endpoints (graph AUC summaries, vigilance markers), n is the number of recordings with a finite contrast score. These tests are exact when n ≤ 15 and 2^n ≤ nPermutations + 1: all 2^n sign patterns are enumerated, the observed one included, and p is the fraction whose |t| reaches the observed |t|, so p ≥ 2/2^n. Otherwise nPermutations random sign vectors are drawn and p = (1 + count)/(nPermutations + 1). BH-FDR uses the configured endpoint/band/contrast family. Insufficient finite pairs are skipped rather than imputed.
 
-NBS uses unthresholded connectivity contrasts, separates positive and negative suprathreshold components, and sign-flips each recording's complete contrast matrix. The same sign vector applies across edges/bands in a permutation. NBS never enumerates the sign space: it always draws nPermutations random sign vectors, with p = (1 + count)/(nPermutations + 1), where count is the number of permutations whose largest component statistic reaches the observed one. The null maximum covers signs and, by default, requested bands; optional Bonferroni correction uses the number of actually tested configured contrasts, including tests with no observed component. Component size is extent (edge count) or intensity (sum of absolute t values on selected edges, without subtracting the forming threshold). No numerical equivalence to an external toolbox's intensity definition is claimed. The NBS algorithm is scripted directly and needs no NBS toolbox.
+NBS uses unthresholded connectivity contrasts, separates positive and negative suprathreshold components, and sign-flips each recording's complete contrast matrix. The same sign vector applies across edges/bands in a permutation. NBS never enumerates the sign space: it always draws nPermutations random sign vectors, with p = (1 + count)/(nPermutations + 1), where count is the number of permutations whose largest component statistic reaches the observed one. The null maximum covers signs and, by default, requested bands; optional Bonferroni correction uses the number of actually tested configured contrasts, including tests with no observed component. Component size is extent (edge count) or intensity (sum of absolute t values on selected edges, without subtracting the forming threshold). Intensity values from other implementations are comparable only if they use the same definition. The analysis uses the repository's MATLAB implementation of NBS.
 
 *Limits.* Sign flipping assumes independent recording-level units and a symmetric contrast distribution under the null. FDR control depends on the declared family. NBS supports component-level conclusions only: `pFWE_global` in `nbs_components.csv` is the corrected result, `nbs_edges.csv` carries no edge-wise p-values, and the component-forming t threshold is not an edge-level significance claim.
 
@@ -68,7 +68,7 @@ Per-epoch spectral markers summarize relative delta/theta/alpha/beta power (a 1�
 
 FieldTrip template BEM anatomy, standard 10-5 electrodes, an MNI grid, and an AAL ROI panel support exploratory LCMV reconstruction. Channel-label matching and average reference precede a common spatial filter fitted across retained epochs and reused across conditions. Each ROI uses a first-PC weight vector estimated across epochs. ROI connectivity supports dWPLI, PLV, and coherence.
 
-*Limits.* No individual MRI and no participant-specific electrode coregistration. Standard anatomy, label-based electrode matching, beamformer assumptions, ROI choice and source leakage all limit localization. Results are exploratory, and dWPLI does not make source leakage disappear.
+*Limits.* The reconstruction uses neither individual MRI nor participant-specific electrode coregistration. Template anatomy, label-based electrode matching, beamformer assumptions, and ROI choice limit localization. Source leakage can also affect dWPLI, so the source results are exploratory.
 
 ## PowerCorr and mutual information
 
@@ -78,9 +78,9 @@ PowerCorr band-pass filters each whole epoch independently, obtains Hilbert ampl
 
 ## Synthetic/regression coverage
 
-Assertions exercised by the 118-test suite. The estimator-control generator and NBS reference checks are described in [validation](validation.md).
+The 118 regression tests use synthetic recordings and matrices with known properties. The table lists the inputs and outcomes for each stage. [Estimator controls and NBS reference comparisons](validation.md)
 
-| Decision | Where | What the tests assert |
+| Analysis step | Implementation | Synthetic test |
 |---|---|---|
 | Events are rebuilt from raw pulses (refractory grouping, decode window, several trigger encodings per dataset); unmapped codes are kept and reported | `pipeline/extract_events.m` | `test_core`: a widened pulse followed by a 2 ms stutter decodes as one event with its code (10 ms refractory interval); an encoding that names the recording overrides the default; an unknown code is kept as `unmapped` and counted |
 | EEGLAB recordings convert to the part-file input without changing what the pipeline decodes | `pipeline/eeglab_to_parts.m` | `test_core`: a synthetic recording converted through an EEGLAB struct gives the same data, part join, events, exposure boundary and trial labels; an unmapped event type, events too close to decode, a recording id outside `folderPattern`, epoched input and existing part files are refused |
@@ -98,11 +98,7 @@ Assertions exercised by the 118-test suite. The estimator-control generator and 
 | Template source: one LCMV filter per recording, reused across conditions; first-PC ROI time series | `extensions/source/` | `test_source`: the first PC explains > 90% of within-ROI variance for two ROIs built from correlated signal pairs (the recovered waveforms are not compared with the planted ones); a lagged ROI coupling gives higher dWPLI Post than Pre; a reduced-grid BEM/LCMV run on random data completes with a 2 × 2 ROI matrix. `test_demo`: full grid, every channel matched, one leadfield for all recordings |
 | PowerCorr and MI are secondary measures; MI is bias-corrected, not a significance test; PAC is excluded | `extensions/powercorr_mi/` | `test_powercorr_mi`: MI is unchanged under affine transforms, including a sign flip; independent Gaussians give < 0.03 bits; a y = x² dependence exceeds its shuffle by > 0.1 bits; a shared alpha envelope gives higher PowerCorr and MI than an unrelated channel; the analysis window fixes the pooled sample count; no PAC field is produced |
 
-Every fixture is synthetic. A passing test shows that the software behaves as described on that fixture, not that a result holds for real data.
-
 ## Selected methodological references
-
-These describe the methods themselves; the parameters and limits specific to this repository are the ones documented above.
 
 - Vinck, M., et al. (2011). *An improved index of phase-synchronization for electrophysiological data in the presence of volume-conduction, noise and sample-size bias*. NeuroImage, 55(4), 1548–1565. [doi:10.1016/j.neuroimage.2011.01.055](https://doi.org/10.1016/j.neuroimage.2011.01.055)
 - Pion-Tonachini, L., Kreutz-Delgado, K., & Makeig, S. (2019). *ICLabel: An automated electroencephalographic independent component classifier, dataset, and website*. NeuroImage, 198, 181–197. [doi:10.1016/j.neuroimage.2019.05.026](https://doi.org/10.1016/j.neuroimage.2019.05.026)

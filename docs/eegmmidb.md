@@ -1,41 +1,45 @@
 # EEGMMIDB: eyes closed vs eyes open
 
-**Question.** When estimated connectivity changes, what else could have changed? Closing the eyes usually raises posterior alpha power. The two resting runs in EEGMMIDB let us ask whether mean alpha dWPLI changes with that spectral state and how much of the difference remains at equal epoch counts. [Barry et al. (2007), eyes-closed and eyes-open resting EEG](https://pubmed.ncbi.nlm.nih.gov/17911042/)
+Closing the eyes usually increases posterior alpha power. Does alpha-band connectivity also increase, and how much of the difference persists when both conditions contribute the same number of epochs? The two baseline runs in EEGMMIDB provide a paired comparison in which both spectral power and connectivity can be measured in the same participants. [Barry et al. (2007), eyes-closed and eyes-open resting EEG](https://pubmed.ncbi.nlm.nih.gov/17911042/)
 
-**Setup.** The example uses S001–S020 from PhysioNet's EEG Motor Movement/Imagery Dataset. Each participant completed two approximately one-minute baseline recordings in a fixed order, R01 with eyes open and R02 with eyes closed (64 scalp channels, 160 Hz). The converter joins the runs and places an epoch onset every two seconds within each run. The pipeline cleans epochs from −0.5 to 1.5 s and estimates connectivity in the 0–1 s window with a Hanning taper. All differences below are eyes closed minus eyes open. The participant is the unit of inference. [Dataset](https://physionet.org/content/eegmmidb/1.0.0/) · [Example configuration](../examples/eegmmidb/config_eegmmidb.m) · [Methods](methods.md)
+## Recordings and quality control
 
-## QC and exclusions
+The analysis used participants S001–S020 from PhysioNet's EEG Motor Movement/Imagery Dataset. Each participant rested for approximately one minute with eyes open (R01), then for approximately one minute with eyes closed (R02). EEG was recorded from 64 scalp electrodes at 160 Hz. The converter joined the two runs and placed epoch onsets at two-second intervals within each run. Epochs extended from −0.5 to 1.5 s around each onset. Connectivity was estimated over the 0–1 s interval with a Hanning taper. [Dataset](https://physionet.org/content/eegmmidb/1.0.0/) · [Example configuration](../examples/eegmmidb/config_eegmmidb.m) · [Methods](methods.md)
 
-All 20 recordings were converted. Seventeen entered the group contrast. The usual QC thresholds applied throughout. [QC decisions for all 20](results/eegmmidb/qc_summary.csv)
+All 20 recordings were converted. Seventeen met the pipeline's standard quality criteria and contributed to the paired contrast. Two participants exceeded the bad-channel limit. A third had low overall epoch retention and too few eyes-open epochs. [QC decisions for all 20 participants](results/eegmmidb/qc_summary.csv)
 
-| Recording | Reason for exclusion |
+| Participant | Reason for exclusion |
 |---|---|
-| S005 | 40.6% bad channels, above the 15% limit |
-| S009 | 53.3% epoch retention, below the required 70%. Only 3 eyes-open epochs remained, below the required 15 |
-| S011 | 18.8% bad channels, above the 15% limit |
+| S005 | 40.6% bad channels (maximum 15%) |
+| S009 | 53.3% of epochs retained (minimum 70%) and 3 eyes-open epochs retained (minimum 15) |
+| S011 | 18.8% bad channels (maximum 15%) |
 
-## Paired results
+## Alpha connectivity and posterior alpha power
 
-| Endpoint | Eyes open | Eyes closed | Mean difference | Paired Cohen's dz | Two-sided sign-flip p | Increased |
-|---|---:|---:|---:|---:|---:|---:|
-| Mean alpha dWPLI | 0.0469 | 0.1024 | +0.055453 | 0.777 | 0.0046 | 13/17 |
-| Posterior relative alpha | 0.187 | 0.519 | +0.332 | 1.674 | 0.0002 | 17/17 |
+The primary endpoint was mean alpha-band (8–13 Hz) debiased squared weighted phase lag index (dWPLI). Each distinct sensor pair contributed once to the mean, including pairs with negative finite-sample estimates. For each participant, the contrast was the eyes-closed value minus the eyes-open value. Mean alpha dWPLI was higher with eyes closed in 13 of 17 participants. [Participant endpoints and epoch counts](results/eegmmidb/eegmmidb_primary_endpoint.csv)
 
-**Primary sensor endpoint.** For each condition, the endpoint is the mean 8–13 Hz debiased squared wPLI across unique sensor pairs, excluding the diagonal. It retains the signed finite-sample estimates. The paired test used 5,000 sign flips. [Participant endpoints and epoch counts](results/eegmmidb/eegmmidb_primary_endpoint.csv)
+Posterior relative alpha power served as a spectral positive control. It was measured over the whole epoch as the alpha fraction of 1–30 Hz power across O1, O2, Oz, POz, PO7, and PO8. All 17 participants showed the expected increase with eyes closed. The table gives participant means by condition and paired effects, with two-sided p-values from 5,000 sign flips. [Spectral condition means](results/eegmmidb/vigilance_condition_means.csv) · [Spectral group tests](results/eegmmidb/vigilance_group_tests.csv)
 
-**Spectral positive control.** Posterior alpha was measured over the whole epoch as the fraction of 1–30 Hz power in the alpha band at O1, O2, Oz, POz, PO7 and PO8. The increase in all 17 participants recovers the expected physiological state difference. It supplies no biological ground truth for the connectivity estimate. [Spectral condition means](results/eegmmidb/vigilance_condition_means.csv) · [Spectral group tests](results/eegmmidb/vigilance_group_tests.csv)
+| Endpoint | Eyes open | Eyes closed | Mean paired difference | Cohen's dz | p |
+|---|---:|---:|---:|---:|---:|
+| Mean alpha dWPLI | 0.047 | 0.102 | +0.055 | 0.78 | 0.0046 |
+| Posterior relative alpha | 0.187 | 0.519 | +0.332 | 1.67 | 0.0002 |
 
 ![Paired spectral and connectivity values, original and matched dWPLI differences, and the association between participant changes](results/eegmmidb/eegmmidb_results.png)
 
-**Figure.** In A and B, each line joins one participant's two observations and black diamonds mark condition means. In C and D, each point is one participant. The dashed identity line in C marks equality of the original and matched differences. D shows the post hoc, exploratory association between spectral and connectivity changes.
+**Figure.** Lines join each participant's eyes-open and eyes-closed values for posterior relative alpha (A) and mean alpha dWPLI (B). Black diamonds mark condition means. Each point in C and D represents one participant. The dashed line in C marks equality of the original and epoch-matched dWPLI differences. Panel D shows the exploratory association between changes in posterior relative alpha and dWPLI.
 
-**Matched-epoch sensitivity (post hoc).** Within each participant, the larger condition was sampled without replacement to the smaller condition's epoch count. Equal-count pairs used all epochs. The estimates were averaged within participant over 100 repetitions (seed 42) before the paired test. The mean matched difference was +0.054614 (dz = 0.7705, sign-flip p = 0.004999), or 98.49% of the original mean difference. All 17 participants retained their original direction. All 100 draws gave positive group-mean differences. Matching addresses the observed count imbalance. It leaves other sampling and preprocessing effects unresolved. [Matched participant results](results/eegmmidb/matched_epochs.csv) · [Group mean for each draw](results/eegmmidb/matched_epoch_draw_means.csv)
+## Epoch matching and spectral–connectivity association
 
-**Spectral–connectivity association (post hoc).** Across the 17 participants, larger increases in posterior relative alpha tended to accompany larger increases in mean alpha dWPLI (Pearson r = 0.558, p = 0.0198). The rank association was weaker (Spearman rho = 0.449, p = 0.0709, two-sided t approximation on ranks). Relative alpha power does not measure SNR directly. Neither correlation establishes mediation or causation.
+Two post hoc analyses examined potential contributors to the dWPLI difference. The first matched epoch counts within each participant by sampling the condition with more epochs without replacement until its count equaled that of the smaller condition. Pairs with equal counts retained all epochs. Estimates from 100 repetitions (seed 42) were averaged within participant before inference.
 
-## Secondary NBS and graph results
+The matched mean difference was +0.0546 (paired dz = 0.77, sign-flip p = 0.0050), or 98.5% of the original difference. Every participant retained the original direction of change, and the group mean was positive in all 100 draws. Matching accounts for the observed count imbalance, although other effects of epoch selection and preprocessing remain possible. [Matched participant results](results/eegmmidb/matched_epochs.csv) · [Group mean for each draw](results/eegmmidb/matched_epoch_draw_means.csv)
 
-The network-based statistic (NBS) used unthresholded dWPLI contrasts, a component-forming threshold of |t| = 3.1, and component extent. Each of 5,000 permutations took the largest component across both signs and all four bands. Three components survived correction, all higher with eyes closed. The corrected p-values apply to whole components. [Test settings](results/eegmmidb/nbs_tests.csv) · [All components](results/eegmmidb/nbs_components.csv)
+The second analysis examined whether participants with larger increases in posterior relative alpha also had larger increases in mean alpha dWPLI. Across the 17 participants, Pearson r was 0.56 (p = 0.0198) and Spearman rho was 0.45 (p = 0.0709, two-sided t approximation on ranks). Relative alpha power does not measure signal-to-noise ratio directly. These exploratory correlations cannot establish whether a change in alpha power caused or mediated the connectivity difference.
+
+## Secondary network and graph results
+
+The network-based statistic (NBS) identified three components with higher dWPLI during eyes-closed rest. The analysis used the unthresholded dWPLI contrasts and a two-sided component-forming threshold of |t| = 3.1. Family-wise correction used the largest component extent (number of edges) across both signs and all four bands in each of 5,000 permutations. The resulting p-values apply to each component as a whole. [Test settings](results/eegmmidb/nbs_tests.csv) · [All components](results/eegmmidb/nbs_components.csv)
 
 | Band | Edges | Nodes | Component pFWE |
 |---|---:|---:|---:|
@@ -43,9 +47,13 @@ The network-based statistic (NBS) used unthresholded dWPLI contrasts, a componen
 | Beta | 84 | 47 | 0.0204 |
 | Gamma | 143 | 51 | 0.0042 |
 
-For graphs, negative dWPLI estimates were truncated to zero before proportional thresholding. Only 159 of 680 graphs were connected at the tested densities (0.10–0.30). No band had a complete pair of characteristic path-length AUCs, so all four comparisons were skipped. Gamma clustering AUC was lower with eyes closed (mean difference −0.0288, FDR q = 0.0048). No other graph comparison survived FDR correction. [Density-specific graphs](results/eegmmidb/graph_thresholded_global.csv) · [Participant AUCs](results/eegmmidb/graph_density_auc.csv) · [Graph tests](results/eegmmidb/graph_permutation_tests.csv) · [Skipped tests](results/eegmmidb/stats_skipped.csv)
+The graph analysis set negative dWPLI estimates to zero before proportional thresholding and summarized each metric by its area under the density curve (AUC). Across densities of 0.10–0.30, only 159 of 680 graphs were connected. No participant had a characteristic path-length AUC in both conditions in any band, precluding all four paired comparisons. Gamma clustering AUC was lower with eyes closed (mean difference −0.029, FDR q = 0.0048). It was the only graph comparison to survive FDR correction. [Density-specific graphs](results/eegmmidb/graph_thresholded_global.csv) · [Participant AUCs](results/eegmmidb/graph_density_auc.csv) · [Graph tests](results/eegmmidb/graph_permutation_tests.csv) · [Skipped tests](results/eegmmidb/stats_skipped.csv)
 
-**Limits.** Run order confounds eye condition with time. Short recordings and one-second connectivity windows limit sampling and frequency resolution. With 17 included participants, the correlations in particular are imprecise. Sensor-space dWPLI can change with signal quality and common sources, and it cannot identify anatomical connections. The graph results also depend on truncation, density and disconnectedness. The [synthetic estimator controls](validation.md#1-estimator-controls) isolate changes in SNR and phase consistency that these recordings cannot separate.
+## Interpretation
+
+The increase in posterior relative alpha during eyes-closed rest confirms the expected spectral difference. The underlying phase coupling in these recordings is unknown. Sensor-space dWPLI is sensitive to signal quality and common sources and cannot identify anatomical connections. The synthetic controls show how a change in signal-to-noise ratio or phase consistency can affect the estimate when either is varied in isolation. [Synthetic estimator controls](validation.md#1-estimator-controls)
+
+Eyes-open rest always came first, so eye condition is confounded with time. The short runs limit the number of epochs, and the one-second connectivity window limits frequency resolution. With 17 participants, the correlations are imprecise. Interpretation of the graph results also depends on the treatment of negative weights, the choice of density, and the prevalence of disconnected graphs.
 
 ## Reproduce
 
@@ -78,7 +86,7 @@ x = C.posterior_alpha_relative - O.posterior_alpha_relative;
 [rho, pSpearman] = corr(tiedrank(x), tiedrank(E.dwpli_diff));
 ```
 
-For a full reproduction, place the two EDFs per participant under `<dataDir>/S001/S001R01.edf`, `<dataDir>/S001/S001R02.edf`, and so on through S020. Use a fresh work directory, the [pipeline dependencies](../README.md#scope), BCT and EEGLAB's Biosig extension.
+For a full reproduction, place the two EDFs per participant under `<dataDir>/S001/S001R01.edf`, `<dataDir>/S001/S001R02.edf`, and so on through S020. Use a fresh work directory, the [pipeline dependencies](../README.md#running-the-examples), BCT and EEGLAB's Biosig extension.
 
 ```matlab
 setup
