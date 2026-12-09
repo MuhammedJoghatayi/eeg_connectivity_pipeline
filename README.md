@@ -1,22 +1,26 @@
-# EEG connectivity: a MATLAB pipeline with estimator controls
+# Interpreting EEG connectivity in MATLAB
 
-This is a MATLAB workflow that takes raw multi-part EEG through to sensor connectivity, graph metrics and paired inference. Every QC exclusion is criterion-based and reported. It is built on EEGLAB, FieldTrip and BCT, and it is validated on synthetic data only.
+When estimated connectivity changes, what else could have changed? This pipeline examines that question with synthetic signals and paired eyes-open and eyes-closed EEG recordings. Its primary measure is FieldTrip's debiased estimator of squared weighted phase lag index (dWPLI). Phase-locking value (PLV) and coherence provide complementary measures of dependence between sensors.
 
-The central question is: **when estimated connectivity changes, what else could have changed?**
+## Signal quality, shared input, and trial count
 
-## Key result
+In synthetic signals, mean dWPLI increased both when phase differences became more consistent and when observation noise decreased. In the noise experiment, the underlying signals and their phase offsets were identical across conditions, yet reducing the noise raised mean dWPLI from 0.33 to 0.96. An increase of this kind can therefore occur without a change in phase coupling.
 
-From 200 synthetic realizations per scenario, run through the same estimator the pipeline uses:
+The three measures also responded differently to shared input and trial count. Adding the same instantaneous signal to two independent channels left dWPLI near zero while PLV and coherence rose by 0.44 and 0.49, respectively. With independent channels and 20 trials in one condition versus 80 in the other, PLV and coherence were each about 0.10 lower in the condition with more trials. Matching the counts removed this mean difference and increased the variability of the estimates. Each comparison used 200 realizations. [Synthetic experiments and results](docs/validation.md#1-estimator-controls)
 
-- **SNR alone moves dWPLI.** With identical latent signals, lower observation noise raised mean dWPLI from 0.326 to 0.959. A dWPLI increase is therefore not, by itself, evidence of stronger phase coupling.
-- **Instantaneous shared input does not.** dWPLI stayed near zero while PLV and coherence rose by 0.44 and 0.49. This is why dWPLI is the primary measure here.
-- **Trial imbalance biases PLV and coherence.** With 20 vs 80 trials and zero true dependence, both shifted by about −0.10. Matching trial counts removes the shift but widens the spread.
+![Estimates and paired differences for dWPLI, PLV, and coherence across the synthetic controls](docs/results/estimator_controls.png)
 
-![Synthetic controls: A/B estimates and paired differences for dWPLI, PLV and coherence](docs/results/estimator_controls.png)
+## Alpha connectivity during eyes-open and eyes-closed rest
 
-[Setup, full table and limits](docs/validation.md#1-estimator-controls)
+Eye closure provides a familiar change in spectral state. In the PhysioNet EEG Motor Movement/Imagery Dataset (EEGMMIDB), 17 of 20 participants met the quality criteria for the paired comparison. Posterior relative alpha power increased with eyes closed in all 17. Mean alpha dWPLI across sensor pairs increased in 13, from a group mean of 0.047 with eyes open to 0.102 with eyes closed (paired difference +0.055, two-sided sign-flip p = 0.0046).
 
-## Pipeline
+After matching epoch counts within participants, the mean dWPLI difference was +0.0546. Larger increases in posterior relative alpha tended to accompany larger dWPLI increases in a post hoc comparison. The recordings recover the expected spectral response to eye closure, but they cannot distinguish a change in coupling from the influence of signal quality on the estimate. Relative alpha power does not measure signal-to-noise ratio directly. [EEGMMIDB results, exclusions, and limitations](docs/eegmmidb.md)
+
+![Paired posterior relative alpha and mean alpha dWPLI, original and matched differences, and the exploratory association between changes](docs/results/eegmmidb/eegmmidb_results.png)
+
+## Analysis workflow
+
+The pipeline reconstructs events from continuous recordings, assigns conditions, preprocesses and epochs the EEG, and records the reason for each quality-control exclusion. Paired contrasts can be evaluated at the level of sensor networks with the network-based statistic (NBS), or across graph densities using summaries of network topology. Optional analyses cover spectral markers of vigilance, connectivity in template source space, power correlation, and mutual information. Sensor networks cannot identify anatomical connections, and source localization with template anatomy is exploratory. [Methods and limitations](docs/methods.md)
 
 ```mermaid
 flowchart LR
@@ -25,48 +29,68 @@ flowchart LR
     D -->|NBS| F
 ```
 
-The primary measure is dWPLI, FieldTrip's debiased squared wPLI. PLV and coherence are reported alongside it, because they respond to different things.
+In an end-to-end simulation, the pipeline excluded an unusable recording and recovered an increase in shared lagged alpha. In a second simulation with no programmed change, noise and attrition produced nonzero differences, and the clustering difference reversed sign across graph densities. The NBS implementation agreed with an independent reference implementation in the tested cases and rejected 5 of 200 datasets under a symmetric null at α = 0.05. These simulations characterize the specified conditions and do not estimate the error rate of the full pipeline. All 118 regression tests passed in the reported run with MATLAB R2024b and EEGLAB 2026.1.0. [Validation studies](docs/validation.md)
 
-Optional extensions cover vigilance confounds, template-source connectivity, and power correlation and mutual information.
+## Running the examples
 
-```
-pipeline/     core stages: EEGLAB import, events, conditions, preprocessing, QC, connectivity
-extensions/   graph, stats (sign-flip, FDR, NBS), vigilance, source, powercorr_mi
-synthetic/    deterministic data generators
-validation/   estimator controls, NBS null diagnostic, no-change pipeline case
-tests/        118 tests (matlab.unittest)
-docs/         methods.md · pipeline.md · validation.md
-```
-
-## Quick start
+The full pipeline requires MATLAB with Signal Processing Toolbox, EEGLAB with clean_rawdata, Picard, ICLabel and DIPFIT, and FieldTrip. Graph analysis uses the Brain Connectivity Toolbox (BCT). Run the synthetic example and regression tests from the repository root.
 
 ```matlab
-setup                        % add folders, check dependencies
-demo    = run_demo();        % synthetic end-to-end run and figure, in derivatives/demo
+setup
+demo = run_demo();           % writes the synthetic results and figure to derivatives/demo
 results = run_all_tests();   % writes validation_record.txt
 ```
 
-`run_pipeline` expects one folder per recording, holding numbered `.mat` part files with the events as pulses on a trigger row ([data contracts](docs/pipeline.md)). It is built for a pre/post exposure design with block markers. To use your own recordings:
+The EEGMMIDB figure can be redrawn in MATLAB from the included CSV tables.
 
-  1. Call `cfg = config_example(projectDir)` and set `cfg.recording.folderPattern` to match your recording ids.
+```matlab
+addpath(fullfile('examples', 'eegmmidb'));
+render_eegmmidb_results();
+```
 
-  2. Convert each recording; anything EEGLAB opens will do: `info = eeglab_to_parts(cfg, pop_loadset('filename', 'sub01.set'), 'sub01');`
+To reproduce the EEGMMIDB analysis, install EEGLAB's Biosig extension, set `dataDir` to the folder containing the participant EDF directories, and choose a fresh `workDir`. [Input layout and reproduction commands](docs/eegmmidb.md#reproduce)
 
-  3. Set `cfg.recording.dataChannels = 1:info.nChannels`, `cfg.recording.triggerChannel = info.triggerChannel` and `cfg.recording.expectedSrate = info.srate`, then describe your codes and design in `cfg.events` and `cfg.design`.
+```matlab
+setup
+addpath(fullfile('examples', 'eegmmidb'));
+study = run_eegmmidb_study(dataDir, workDir);
+sensitivity = run_eegmmidb_matched_epochs(workDir);
+```
 
-  4. Run `run_pipeline(cfg)`. Existing outputs stop the run unless `cfg.overwrite = true`.
+### Using other recordings
 
-For any other design, skip `run_pipeline` and bring your own epochs. `compute_connectivity(cfg, EEG, labels)` takes an epoched EEGLAB dataset with one condition per epoch in `labels.condition`, and the epoch-based extensions take a `records` array ([extensions](docs/pipeline.md#extensions)).
+`run_pipeline` accepts a pre/post design with block markers. Each recording occupies one folder of numbered `.mat` parts, with event codes stored as pulses on a trigger row. Set `cfg.recording.folderPattern` to match the recording IDs. For a continuous EEGLAB dataset, the following example converts the input and sets the channel rows and sampling rate.
 
-## Validation
+```matlab
+cfg = config_example(projectDir);
+cfg.recording.folderPattern = 'sub*';
+info = eeglab_to_parts(cfg, pop_loadset('filename', 'sub01.set'), 'sub01');
+cfg.recording.dataChannels = 1:info.nChannels;
+cfg.recording.triggerChannel = info.triggerChannel;
+cfg.recording.expectedSrate = info.srate;
+% Set the event codes in cfg.events and describe the design in cfg.design.
+run_pipeline(cfg);
+```
 
-On MATLAB R2024b with EEGLAB 2026.1.0, all 118 tests pass. Beyond the estimator controls above, [validation](docs/validation.md) reports three more studies:
+Existing outputs stop the run unless `cfg.overwrite = true`. For other designs, `compute_connectivity(cfg, EEG, labels)` accepts an epoched EEGLAB dataset with one condition per epoch in `labels.condition`. The epoch-based extensions accept a `records` array. [Input format](docs/pipeline.md) · [Extension inputs](docs/pipeline.md#extensions)
 
-- **NBS:** the custom NBS matches a separately written reference implementation. Under a symmetric null it rejected 5 of 200 datasets at α = 0.05.
-- **No-change pipeline case:** the full pipeline was run with no programmed change. Noise and attrition alone produce nonzero differences, and the clustering change reverses sign across graph densities.
-- **Positive demo:** an unusable recording is excluded by its criterion, and an increase in shared lagged alpha is recovered.
+## Repository layout
 
-## Scope
+```text
+pipeline/     import, events, preprocessing, quality control, and sensor connectivity
+extensions/   graph analysis, paired inference, vigilance, source analysis, and PowerCorr/MI
+synthetic/    deterministic signal and recording generators
+validation/   estimator controls, NBS null simulation, and no-change pipeline example
+examples/     EEGMMIDB conversion, analysis, epoch matching, and figure
+tests/        regression tests (matlab.unittest)
+docs/         methods, data formats, validation studies, and results
+```
+
+## Provenance and AI assistance
+
+Muhammed Joghatayi developed and ran the original analysis for a private EEG study using recordings collected by the study team. The private participant data, results, and configuration are excluded from this repository. The event codes and contrasts in `config_example.m` are synthetic defaults. The public EEGMMIDB example has its own configuration and includes numerical results derived from the PhysioNet recordings.
+
+The author used Claude (Anthropic) for code cleanup, comments, and documentation when preparing the private-study code for public release. No private-study participant data were shared with AI systems. For the later EEGMMIDB example, AI assistance included writing example code and documentation and reviewing numerical outputs derived from public EEG. The author is responsible for the analysis and its interpretation.
 
 **Inference limits:**
 
@@ -76,14 +100,10 @@ On MATLAB R2024b with EEGLAB 2026.1.0, all 118 tests pass. Beyond the estimator 
 
 **About this repository:**
 
-- The code is adapted from a research analysis for this portfolio. It is not the code or data package of any study.
-- Participant data, results or study configuration are removed. Trigger codes and contrasts are invented defaults.
+- The pipeline was adapted from a private EEG study. Its participant data, results and study configuration are excluded. The trigger codes and contrasts in `config_example.m` are synthetic defaults.
+- The EEGMMIDB example has its own recording configuration and includes numerical results from public EEG.
 
-**AI assistance:**
-
-- The code in this repository was originally written by the author for the underlying research analysis. When preparing the code for public release, the author used Claude (Anthropic) as an assistant for adding and revising code comments, cleaning up the code, and editorial work on the documentation. No participant data were shared with any AI system. All AI-assisted changes were reviewed by the author; the methodological decisions, the final code, and responsibility for both remain the author's.
-
-**Author:** Muhammed Joghatayi developed and ran the underlying research analysis; the study team collected the EEG.
+**Author:** Muhammed Joghatayi developed and ran the private EEG analysis. Its study team collected those recordings. The public example uses PhysioNet EEGMMIDB.
 
 **Dependencies:**
 
@@ -91,5 +111,4 @@ On MATLAB R2024b with EEGLAB 2026.1.0, all 118 tests pass. Beyond the estimator 
 - EEGLAB with clean_rawdata, Picard, ICLabel and DIPFIT;
 - FieldTrip;
 - BCT (graph analysis).
-
 **License:** BSD 3-Clause ([LICENSE](LICENSE)). External toolboxes keep their own licenses.

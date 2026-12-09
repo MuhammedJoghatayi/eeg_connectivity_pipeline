@@ -1,0 +1,5 @@
+analysis,contrast,band,endpoint,reason
+graph,EyesClosed_minus_EyesOpen,theta,characteristicPathLength_aucDensity,0 complete recording(s); minimum is 10. incomplete=17 duplicate=0
+graph,EyesClosed_minus_EyesOpen,alpha,characteristicPathLength_aucDensity,0 complete recording(s); minimum is 10. incomplete=17 duplicate=0
+graph,EyesClosed_minus_EyesOpen,beta,characteristicPathLength_aucDensity,0 complete recording(s); minimum is 10. incomplete=17 duplicate=0
+graph,EyesClosed_minus_EyesOpen,gamma,characteristicPathLength_aucDensity,0 complete recording(s); minimum is 10. incomplete=17 duplicate=0
