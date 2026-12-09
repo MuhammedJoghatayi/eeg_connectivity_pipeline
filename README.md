@@ -100,7 +100,6 @@ On MATLAB R2024b with EEGLAB 2026.1.0, all 118 tests pass. Beyond the estimator 
 **AI assistance:**
 
 - The author wrote the original private EEG analysis and used Claude (Anthropic) for code cleanup, comments and documentation when preparing it for public release. No private-study participant data were shared with AI systems.
-- For the later EEGMMIDB example, AI assistance included example code, review of numerical outputs derived from public EEG, and documentation. The author is responsible for the analysis and its interpretation.
 
 **Author:** Muhammed Joghatayi developed and ran the private EEG analysis. Its study team collected those recordings. The public example uses PhysioNet EEGMMIDB.
 
