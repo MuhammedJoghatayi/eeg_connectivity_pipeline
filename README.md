@@ -106,7 +106,6 @@ The author used Claude (Anthropic) for code cleanup, comments, and documentation
 **AI assistance:**
 
 - The author wrote the original private EEG analysis and used Claude (Anthropic) for code cleanup, comments and documentation when preparing it for public release. No private-study participant data were shared with AI systems.
-- For the EEGMMIDB example, AI assistance included writing example code and documentation and reviewing numerical outputs derived from public EEG. The author is responsible for the analysis and its interpretation.
 
 **Author:** Muhammed Joghatayi developed and ran the private EEG analysis. Its study team collected those recordings. The public example uses PhysioNet EEGMMIDB.
 
