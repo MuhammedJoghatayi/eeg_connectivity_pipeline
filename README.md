@@ -1,6 +1,6 @@
 # EEG connectivity: a MATLAB pipeline with estimator controls
 
-This is a MATLAB workflow that takes raw multi-part EEG through to sensor connectivity, graph metrics and paired inference. Every QC exclusion is criterion-based and reported. It is built on EEGLAB, FieldTrip and BCT, and it is validated on synthetic data only.
+This is a MATLAB workflow that takes raw multi-part EEG through to sensor connectivity, graph metrics and paired inference. Every QC exclusion is criterion-based and reported. The workflow uses EEGLAB, FieldTrip and BCT. It has been tested on synthetic data and run on public resting EEG.
 
 The central question is: **when estimated connectivity changes, what else could have changed?**
 
@@ -15,6 +15,14 @@ From 200 synthetic realizations per scenario, run through the same estimator the
 ![Synthetic controls: A/B estimates and paired differences for dWPLI, PLV and coherence](docs/results/estimator_controls.png)
 
 [Setup, full table and limits](docs/validation.md#1-estimator-controls)
+
+## Empirical example: eyes closed vs eyes open
+
+Seventeen of 20 EEGMMIDB participants entered the paired contrast. With eyes closed, posterior relative alpha increased in all 17 and mean alpha dWPLI increased in 13. The mean dWPLI difference was +0.055453 (two-sided sign-flip p = 0.0046) and remained +0.054614 after matching epoch counts. The spectral result recovers an expected state difference. The underlying phase coupling is unknown.
+
+![Paired posterior relative alpha and mean alpha dWPLI, epoch-count matching, and the exploratory association between changes](docs/results/eegmmidb/eegmmidb_results.png)
+
+[Setup, exclusions, results and limits](docs/eegmmidb.md)
 
 ## Pipeline
 
@@ -34,8 +42,9 @@ pipeline/     core stages: EEGLAB import, events, conditions, preprocessing, QC,
 extensions/   graph, stats (sign-flip, FDR, NBS), vigilance, source, powercorr_mi
 synthetic/    deterministic data generators
 validation/   estimator controls, NBS null diagnostic, no-change pipeline case
+examples/     EEGMMIDB conversion, study, matched epochs and figure
 tests/        118 tests (matlab.unittest)
-docs/         methods.md · pipeline.md · validation.md
+docs/         methods.md · pipeline.md · validation.md · eegmmidb.md · results/
 ```
 
 ## Quick start
@@ -45,6 +54,15 @@ setup                        % add folders, check dependencies
 demo    = run_demo();        % synthetic end-to-end run and figure, in derivatives/demo
 results = run_all_tests();   % writes validation_record.txt
 ```
+
+For EEGMMIDB, run the following from the repository root. The figure needs only MATLAB and the retained CSVs.
+
+```matlab
+addpath(fullfile('examples', 'eegmmidb'));
+render_eegmmidb_results();
+```
+
+To reproduce the analysis with local EDFs, run `setup`, then `run_eegmmidb_study(dataDir, workDir)` and `run_eegmmidb_matched_epochs(workDir)`. Use a fresh work directory and install the EEGLAB Biosig extension. [Input layout and commands](docs/eegmmidb.md#reproduce)
 
 `run_pipeline` expects one folder per recording, holding numbered `.mat` part files with the events as pulses on a trigger row ([data contracts](docs/pipeline.md)). It is built for a pre/post exposure design with block markers. To use your own recordings:
 
@@ -76,14 +94,15 @@ On MATLAB R2024b with EEGLAB 2026.1.0, all 118 tests pass. Beyond the estimator 
 
 **About this repository:**
 
-- The code is adapted from a research analysis for this portfolio. It is not the code or data package of any study.
-- Participant data, results or study configuration are removed. Trigger codes and contrasts are invented defaults.
+- The pipeline was adapted from a private EEG study. Its participant data, results and study configuration are excluded. The trigger codes and contrasts in `config_example.m` are synthetic defaults.
+- The EEGMMIDB example has its own recording configuration and includes numerical results from public EEG.
 
 **AI assistance:**
 
-- The code in this repository was originally written by the author for the underlying research analysis. When preparing the code for public release, the author used Claude (Anthropic) as an assistant for adding and revising code comments, cleaning up the code, and editorial work on the documentation. No participant data were shared with any AI system. All AI-assisted changes were reviewed by the author; the methodological decisions, the final code, and responsibility for both remain the author's.
+- The author wrote the original private EEG analysis and used Claude (Anthropic) for code cleanup, comments and documentation when preparing it for public release. No private-study participant data were shared with AI systems.
+- For the later EEGMMIDB example, AI assistance included example code, review of numerical outputs derived from public EEG, and documentation. The author is responsible for the analysis and its interpretation.
 
-**Author:** Muhammed Joghatayi developed and ran the underlying research analysis; the study team collected the EEG.
+**Author:** Muhammed Joghatayi developed and ran the private EEG analysis. Its study team collected those recordings. The public example uses PhysioNet EEGMMIDB.
 
 **Dependencies:**
 

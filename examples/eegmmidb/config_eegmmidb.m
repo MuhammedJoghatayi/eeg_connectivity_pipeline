@@ -3,9 +3,9 @@ function cfg = config_eegmmidb(projectDir)
 %
 %   cfg = config_eegmmidb(projectDir)
 %
-% Starts from config_example and changes only what describes the dataset:
-% its layout, its events and the names of its conditions. Every filter,
-% artifact, QC and inference threshold is left at its default; see PLAN.md.
+% Starts from config_example and sets the recording layout, sampling and
+% line frequencies, events and contrast. QC and inference thresholds
+% retain their defaults.
 
 cfg = config_example(projectDir);
 

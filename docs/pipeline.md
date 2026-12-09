@@ -36,7 +36,7 @@ Parts must have the same number of rows, in the same order. If labels are suppli
 
 ## Core outputs
 
-All paths below are relative to `cfg.paths.derivatives` and are generated at runtime; no such data files are shipped.
+All paths below are relative to `cfg.paths.derivatives` and are generated at runtime. The public EEGMMIDB example includes a copy of its [QC summary](results/eegmmidb/qc_summary.csv).
 
 | File | Contents |
 |---|---|

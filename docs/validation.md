@@ -2,7 +2,7 @@
 
 This page covers four synthetic studies of how the estimates behave, plus the regression suite. Each study states its question, setup, result, limits and the command that reproduces it. The tables and figures come from the CSV files in [`results/`](results/), so they can be inspected without MATLAB. All inputs are synthetic.
 
-The reported runs used MATLAB R2024b, with EEGLAB 2026.1.0 where needed. FieldTrip was release 20251218.
+The reported runs used MATLAB R2024b, with EEGLAB 2026.1.0 where needed. FieldTrip was release 20251218. The [EEGMMIDB evaluation](eegmmidb.md) reports the eyes-closed vs eyes-open contrast on public EEG.
 
 ## Regression suite
 

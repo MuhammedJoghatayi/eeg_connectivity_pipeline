@@ -1,7 +1,7 @@
-
 function out = run_eegmmidb_matched_epochs(workDir)
-%% Matched-epoch sensitivity analysis of the EEGMMIDB primary endpoint.
-%% Reuses cleaned epochs without repeating preprocessing or QC.
+%RUN_EEGMMIDB_MATCHED_EPOCHS Post hoc count matching for mean alpha dWPLI.
+%   out = run_eegmmidb_matched_epochs(workDir) uses the study's saved
+%   epochs and group contrast. Existing sensitivity outputs stop the run.
 
 here = fileparts(mfilename('fullpath'));
 repoRoot = fileparts(fileparts(here));
@@ -13,6 +13,13 @@ end
 deriv = fullfile(workDir, 'derivatives');
 groupDir = fullfile(deriv, 'group');
 epochDir = fullfile(deriv, 'epochs');
+saveDir = fullfile(deriv, 'sensitivity');
+csvFile = fullfile(saveDir, 'matched_epochs.csv');
+matFile = fullfile(saveDir, 'matched_epochs.mat');
+if isfile(csvFile) || isfile(matFile)
+    error('run_eegmmidb_matched_epochs:existingOutput', ...
+        'Matched-epoch results already exist in %s.', saveDir);
+end
 
 %% Load original results and configuration
 
@@ -22,6 +29,14 @@ cfg = G.group.config;
 T = readtable( ...
     fullfile(groupDir, 'eegmmidb_primary_endpoint.csv'), ...
     'TextType', 'string');
+
+% The random stream advances in participant order. Verify it before drawing.
+assert(~isempty(T) && isequal(T.recording, string(G.group.subjects(:))) ...
+    && numel(unique(T.recording)) == height(T), ...
+    'Endpoint IDs and order must match the included group recordings.');
+assert(all(isfinite([T.dwpli_open T.dwpli_closed T.dwpli_diff]), 'all') ...
+    && all(abs(T.dwpli_closed - T.dwpli_open - T.dwpli_diff) < 1e-8), ...
+    'Expected finite eyes-closed minus eyes-open endpoint differences.');
 
 % Preserve all original frequency bands and spectral settings.
 % Only dWPLI is required for this analysis.
@@ -52,7 +67,7 @@ for s = 1:nSubjects
     S = load(fullfile(epochDir, [id '.mat']), 'record');
     rec = S.record;
 
-    assert(rec.include, 'Unexpected excluded participant: %s', id);
+    assert(rec.include && strcmp(rec.id, id), 'Unexpected epoch record for %s.', id);
 
     idxA = find(strcmp(rec.labels.condition, condA));
     idxB = find(strcmp(rec.labels.condition, condB));
@@ -61,9 +76,9 @@ for s = 1:nSubjects
     nB = numel(idxB);
     k = min(nA, nB);
 
-    assert(nA == T.nEpochsOpen(s));
-    assert(nB == T.nEpochsClosed(s));
-    assert(k >= cfg.connectivity.minTrials);
+    assert(nA == T.nEpochsOpen(s) && nB == T.nEpochsClosed(s), ...
+        'Saved epoch counts disagree with the endpoint table for %s.', id);
+    assert(k >= cfg.connectivity.minTrials, 'Too few matched epochs for %s.', id);
 
     nMatched(s) = k;
 
@@ -150,7 +165,9 @@ R = table( ...
 
 %% Paired inference: one observation per participant
 
-rng(seed);
+previousRng = rng;
+restoreRng = onCleanup(@() rng(previousRng));
+rng(seed, 'twister');
 
 test = paired_signflip_test( ...
     R.matchedDifference, ...
@@ -181,15 +198,13 @@ out.drawDifferences = delta;
 out.seed = seed;
 out.nDraws = nDraws;
 
-saveDir = fullfile(deriv, 'sensitivity');
-
 if ~isfolder(saveDir)
     mkdir(saveDir);
 end
 
-writetable(R, fullfile(saveDir, 'matched_epochs.csv'));
+writetable(R, csvFile);
 
-save(fullfile(saveDir, 'matched_epochs.mat'), 'out');
+save(matFile, 'out');
 
 end
 
@@ -219,7 +234,7 @@ alpha = strcmp(conn.bandNames, 'alpha');
 assert(nnz(alpha) == 1);
 
 idx = find(strcmp({conn.results.label}, condition));
-assert(numel(idx) == 1);
+assert(isscalar(idx), 'Expected exactly one connectivity result for %s.', condition);
 assert(~conn.results(idx).skipped);
 
 W = conn.results(idx).dwpli(:,:,alpha);

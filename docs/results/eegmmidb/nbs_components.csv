@@ -1,0 +1,13 @@
+analysis,contrast,measure,band,componentId,sign,statistic,nNodes,nEdges,pFWE_withinContrast,pFWE_global,significant
+nbs,EyesClosed_minus_EyesOpen,dwpli,theta,1,1,1,2,1,1,1,0
+nbs,EyesClosed_minus_EyesOpen,dwpli,theta,2,1,1,2,1,1,1,0
+nbs,EyesClosed_minus_EyesOpen,dwpli,theta,3,1,1,2,1,1,1,0
+nbs,EyesClosed_minus_EyesOpen,dwpli,theta,4,1,1,2,1,1,1,0
+nbs,EyesClosed_minus_EyesOpen,dwpli,theta,5,-1,1,2,1,1,1,0
+nbs,EyesClosed_minus_EyesOpen,dwpli,theta,6,-1,2,3,2,0.997000599880024,0.997000599880024,0
+nbs,EyesClosed_minus_EyesOpen,dwpli,alpha,7,1,127,46,127,0.00639872025594881,0.00639872025594881,1
+nbs,EyesClosed_minus_EyesOpen,dwpli,alpha,8,1,1,2,1,1,1,0
+nbs,EyesClosed_minus_EyesOpen,dwpli,alpha,9,-1,1,2,1,1,1,0
+nbs,EyesClosed_minus_EyesOpen,dwpli,beta,10,1,84,47,84,0.0203959208158368,0.0203959208158368,1
+nbs,EyesClosed_minus_EyesOpen,dwpli,beta,11,1,1,2,1,1,1,0
+nbs,EyesClosed_minus_EyesOpen,dwpli,gamma,12,1,143,51,143,0.00419916016796641,0.00419916016796641,1

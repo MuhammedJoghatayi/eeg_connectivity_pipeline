@@ -1,16 +1,15 @@
 function out = run_eegmmidb_study(dataDir, workDir)
-%RUN_EEGMMIDB_STUDY Eyes-closed vs eyes-open rest on EEGMMIDB, per PLAN.md.
+%RUN_EEGMMIDB_STUDY Eyes-closed vs eyes-open rest on EEGMMIDB.
 %
 %   out = run_eegmmidb_study(dataDir)
 %   out = run_eegmmidb_study(dataDir, workDir)
 %
 % dataDir is your local copy of the dataset (<dataDir>/S001/S001R01.edf ...).
-% Nothing from it goes into the repository: converted recordings and all
-% results are written to workDir, by default <repo>/derivatives/eegmmidb.
+% Converted recordings and results go to workDir, by default
+% <repo>/derivatives/eegmmidb.
 %
 % Runs the core pipeline, then graph, group inference and vigilance, then
-% the primary endpoint from PLAN.md. Subjects and settings are fixed there;
-% change the plan first, not this file.
+% the primary endpoint (mean alpha dWPLI across unique sensor pairs).
 %
 % Needs the full stack, BCT and EEGLAB's Biosig plugin.
 
@@ -25,10 +24,10 @@ subjects = 1:20;                       % S001 to S020
 
 cfg = config_eegmmidb(workDir);
 
-% pop_biosig ships with EEGLAB; the EDF reader it calls (sopen) is the Biosig plugin
-if exist('sopen', 'file') ~= 2
+% pop_biosig imports the EDF files through the Biosig reader sopen.
+if exist('sopen', 'file') ~= 2 || exist('pop_biosig', 'file') ~= 2
     error('run_eegmmidb_study:noBiosig', ...
-          'Install the Biosig extension (File > Manage EEGLAB extensions) to read EDF+.');
+          'EDF+ import requires pop_biosig and sopen. Initialize EEGLAB with the Biosig extension installed.');
 end
 
 % ---- convert ------------------------------------------------------------
@@ -37,7 +36,7 @@ for s = subjects
     id = sprintf('S%03d', s);
     EEG = eegmmidb_to_eeglab(dataDir, id);
     if EEG.srate ~= cfg.recording.expectedSrate
-        % PLAN.md: the one exclusion allowed before the pipeline's own QC
+        % Check the dataset sampling rate before the pipeline's QC.
         notConverted(end + 1, :) = {id, sprintf('sampled at %g Hz', EEG.srate)}; %#ok<AGROW>
         fprintf('%s not converted: %s\n', id, notConverted{end, 2});
         continue;

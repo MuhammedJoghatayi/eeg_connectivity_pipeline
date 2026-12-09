@@ -1,19 +1,20 @@
 # Methods and limitations
 
-What the code implements, and what each step can and cannot support. Parameter values and example contrasts are executable configuration examples, not the settings of any study.
+What the code implements, and what each step can and cannot support. The defaults in `config_example.m` describe the synthetic example. The public EEGMMIDB evaluation has its own configuration.
 
 ## Claim-to-evidence map
 
-Implemented means the code exists; executed means it has been run on the stated synthetic data; demonstrated means the results address the specific interpretation. Figures and numbers are in [validation](validation.md).
+Implemented means the code exists. Executed means it has been run on the stated data. Demonstrated means the results address the specific interpretation. Figures and numbers are in the [synthetic validation](validation.md) and [EEGMMIDB evaluation](eegmmidb.md).
 
 | Intended claim | Current support | Limits and scope |
 |---|---|---|
 | Synthetic event reconstruction and condition assignment preserve the configured comparisons in the tested cases | Passing block/predecessor and time-locking regression fixtures | No claim of reproducing the historical study design |
-| Exclusions follow explicit criteria and remain inspectable | Passing fixtures; positive-demo channel exclusion and no-change exclusions for channels and 14 retained Pre Switch trials | All actual attrition remains visible; exclusions do not establish unbiased selection |
+| Exclusions follow explicit criteria and remain inspectable | Synthetic channel and trial-count exclusions. Three EEGMMIDB exclusions under the same QC limits, with a reason for each | Exclusions do not establish unbiased selection |
 | A stronger shared lagged signal can produce higher estimated connectivity | Passing integration check; mean alpha dWPLI 0.191 to 0.574 in three retained recordings | Descriptive amplitude-recovery result; does not isolate phase dependence from SNR or establish significance |
 | Interpretation accounts for alternative explanations and sampling | Executed 200-realization controls: phase and SNR sensitivity, separation from instantaneous shared input, and 20/40/80-trial sensitivity with matched-count comparison | Evidence is restricted to these models/settings; no equivalence claim, general robustness guarantee or inferential error-rate estimate |
+| The pipeline recovers an expected resting-state spectral difference on public EEG | Posterior relative alpha increased in all 17 EEGMMIDB pairs. Mean alpha dWPLI was higher with eyes closed, including after post hoc epoch-count matching | Fixed run order. Relative alpha does not measure SNR directly. The observed state difference provides no ground truth for coupling |
 | Paired inference uses the declared units and multiplicity family | Passing fixtures, including seven reference-implementation NBS checks; fixed null diagnostic 5/200 rejections, Wilson 95% interval 1.07–5.72% | Restricted to the stated fixtures/model; no general calibration certification or full-pipeline error-rate claim |
-| Extensions have evidence proportionate to their claims | Passing correctness suites; no-change graph outputs show a clustering sign reversal and missing alpha path-length AUCs | Density-specific graph claims only; no demonstrated source localization accuracy or removal of vigilance confounding |
+| Extensions have evidence proportionate to their claims | Passing suites. No-change graphs show a clustering sign reversal and missing alpha path-length AUCs. EEGMMIDB yielded three corrected NBS components and no testable path-length AUC contrast | Component-level NBS inference and density-dependent graph results. Source localization accuracy and removal of vigilance confounding remain untested |
 
 ## Events, preprocessing, and QC
 
@@ -103,7 +104,7 @@ Every fixture is synthetic. A passing test shows that the software behaves as de
 
 These describe the methods themselves; the parameters and limits specific to this repository are the ones documented above.
 
-- Vinck, M., et al. (2011). *An improved index of phase-synchronization for electrophysiological data in the presence of volume-conduction, noise and sample-size bias*. NeuroImage, 55(4), 1548–1565. [doi:10.1016/j.neuroimage.2011.01.055 (https://doi.org/10.1016/j.neuroimage.2011.01.055)
+- Vinck, M., et al. (2011). *An improved index of phase-synchronization for electrophysiological data in the presence of volume-conduction, noise and sample-size bias*. NeuroImage, 55(4), 1548–1565. [doi:10.1016/j.neuroimage.2011.01.055](https://doi.org/10.1016/j.neuroimage.2011.01.055)
 - Pion-Tonachini, L., Kreutz-Delgado, K., & Makeig, S. (2019). *ICLabel: An automated electroencephalographic independent component classifier, dataset, and website*. NeuroImage, 198, 181–197. [doi:10.1016/j.neuroimage.2019.05.026](https://doi.org/10.1016/j.neuroimage.2019.05.026)
 - Rubinov, M., & Sporns, O. (2010). *Complex network measures of brain connectivity: Uses and interpretations*. NeuroImage, 52(3), 1059–1069. [doi:10.1016/j.neuroimage.2009.10.003](https://doi.org/10.1016/j.neuroimage.2009.10.003)
 - Zalesky, A., Fornito, A., & Bullmore, E. T. (2010). *Network-based statistic: Identifying differences in brain networks*. NeuroImage, 53(4), 1197–1207. [doi:10.1016/j.neuroimage.2010.06.041](https://doi.org/10.1016/j.neuroimage.2010.06.041)
