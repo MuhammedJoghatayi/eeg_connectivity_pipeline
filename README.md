@@ -90,7 +90,7 @@ docs/         methods, data formats, validation studies, and results
 
 Muhammed Joghatayi developed and ran the original analysis for a private EEG study using recordings collected by the study team. The private participant data, results, and configuration are excluded from this repository. The event codes and contrasts in `config_example.m` are synthetic defaults. The public EEGMMIDB example has its own configuration and includes numerical results derived from the PhysioNet recordings.
 
-The author used Claude (Anthropic) for code cleanup, comments, and documentation when preparing the private-study code for public release. No private-study participant data were shared with AI systems. For the later EEGMMIDB example, AI assistance included writing example code and documentation and reviewing numerical outputs derived from public EEG. The author is responsible for the analysis and its interpretation.
+The author used Claude (Anthropic) for code cleanup, comments, and documentation when preparing the private-study code for public release.
 
 **Inference limits:**
 
