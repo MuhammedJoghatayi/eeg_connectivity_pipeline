@@ -92,4 +92,29 @@ Muhammed Joghatayi developed and ran the original analysis for a private EEG stu
 
 The author used Claude (Anthropic) for code cleanup, comments, and documentation when preparing the private-study code for public release. No private-study participant data were shared with AI systems. For the later EEGMMIDB example, AI assistance included writing example code and documentation and reviewing numerical outputs derived from public EEG. The author is responsible for the analysis and its interpretation.
 
-The code is distributed under the [BSD 3-Clause license](LICENSE). External toolboxes retain their own licenses.
+**Inference limits:**
+
+- Sensor networks are not anatomical connections.
+- The source analysis uses template anatomy and is exploratory.
+- Passing tests show that the software behaves as specified on synthetic fixtures. They do not establish biological validity or the error rate of the full pipeline. [Methods and limitations](docs/methods.md)
+
+**About this repository:**
+
+- The pipeline was adapted from a private EEG study. Its participant data, results and study configuration are excluded. The trigger codes and contrasts in `config_example.m` are synthetic defaults.
+- The EEGMMIDB example has its own recording configuration and includes numerical results from public EEG.
+
+**AI assistance:**
+
+- The author wrote the original private EEG analysis and used Claude (Anthropic) for code cleanup, comments and documentation when preparing it for public release. No private-study participant data were shared with AI systems.
+- For the EEGMMIDB example, AI assistance included writing example code and documentation and reviewing numerical outputs derived from public EEG. The author is responsible for the analysis and its interpretation.
+
+**Author:** Muhammed Joghatayi developed and ran the private EEG analysis. Its study team collected those recordings. The public example uses PhysioNet EEGMMIDB.
+
+**Dependencies:**
+
+- MATLAB with Signal Processing Toolbox;
+- EEGLAB with clean_rawdata, Picard, ICLabel and DIPFIT;
+- FieldTrip;
+- BCT (graph analysis).
+
+**License:** BSD 3-Clause ([LICENSE](LICENSE)). External toolboxes keep their own licenses.
