@@ -103,7 +103,7 @@ The author used Claude (Anthropic) for code cleanup, comments, and documentation
 - The pipeline was adapted from a private EEG study. Its participant data, results and study configuration are excluded. The trigger codes and contrasts in `config_example.m` are synthetic defaults.
 - The EEGMMIDB example has its own recording configuration and includes numerical results from public EEG.
 
-**Author:** Muhammed Joghatayi developed and ran the private EEG analysis. Its study team collected those recordings. The public example uses PhysioNet EEGMMIDB.
+**Author:** Muhammed Joghatayi
 
 **Dependencies:**
 
