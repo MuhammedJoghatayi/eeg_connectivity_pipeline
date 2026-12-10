@@ -16,7 +16,9 @@ abstract: >-
   Connectivity Toolbox graph analysis, and paired sign-flip inference with FDR
   and the Network-Based Statistic. Optional extensions cover vigilance
   confounds, exploratory template-based source connectivity, and power-envelope
-  correlation and mutual information.
+  correlation and mutual information. Includes synthetic estimator controls and
+  an empirical evaluation on the PhysioNet EEG Motor Movement/Imagery Dataset
+  (EEGMMIDB), comparing eyes-open and eyes-closed rest.
 keywords:
   - EEG
   - functional connectivity
@@ -26,5 +28,5 @@ keywords:
   - EEGLAB
   - FieldTrip
 license: BSD-3-Clause
-version: 1.0.0
-date-released: "2026-11-29"
+version: 1.1.0
+date-released: "2026-12-09"
